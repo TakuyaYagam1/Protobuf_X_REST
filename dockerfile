@@ -1,0 +1,42 @@
+FROM golang:alpine AS builder
+
+WORKDIR /src
+
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod \
+    go mod download
+
+COPY . .
+
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 GOOS=linux go build \
+        -trimpath -ldflags='-s -w' \
+        -o /out/server ./cmd/main.go
+
+FROM alpine:latest AS runtime
+
+ARG BACKEND_PORT=8080
+
+RUN apk add --no-cache ca-certificates tzdata wget openjdk17-jre && \
+    wget https://github.com/liquibase/liquibase/releases/download/v4.24.0/liquibase-4.24.0.tar.gz && \
+    mkdir /opt/liquibase && \
+    tar -xzf liquibase-4.24.0.tar.gz -C /opt/liquibase && \
+    ln -s /opt/liquibase/liquibase /usr/local/bin/liquibase && \
+    rm liquibase-4.24.0.tar.gz && \
+    addgroup -g 1001 -S appgroup && \
+    adduser -S -u 1001 -G appgroup appuser
+
+WORKDIR /app
+
+COPY --from=builder --chown=appuser:appgroup /out/server /app/server
+COPY --from=builder --chown=appuser:appgroup /src/migrations /app/migrations
+
+USER appuser
+ENV HTTP_PORT=${BACKEND_PORT}
+EXPOSE ${BACKEND_PORT}
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD wget --quiet --tries=1 -O /dev/null "http://127.0.0.1:${HTTP_PORT:-8080}/health" || exit 1
+
+ENTRYPOINT ["/app/server"]

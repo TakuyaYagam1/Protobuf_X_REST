@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package api.v1;
+
+option go_package = "remember/internal/handler/dto";
+
+// --- Request ---
+
+message CreateUserRequest {
+    string username = 1;
+    string email = 2;
+    string password = 3;
+}
+
+message UpdateUserRequest {
+    string username = 1;
+    string email = 2;
+    string password = 3;
+}
+
+// --- Responses ---
+
+message UserResponse {
+    string id = 1;
+    string username = 2;
+    string email = 3;
+    string created_at = 4;
+}
+
+message MessageResponse {
+    string message = 1;
+}
+
+message ErrorResponse {
+    string error = 1;
+}

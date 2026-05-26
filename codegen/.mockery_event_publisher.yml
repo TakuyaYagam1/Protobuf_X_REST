@@ -1,0 +1,15 @@
+all: false
+force-file-write: true
+formatter: goimports
+log-level: info
+template: testify
+
+packages:
+  remember/internal/usecase:
+    interfaces:
+      EventPublisher:
+        config:
+          dir: "internal/usecase/mock"
+          filename: "EventPublisher.go"
+          pkgname: "mock"
+          structname: "MockEventPublisher"

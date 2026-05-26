@@ -1,0 +1,15 @@
+all: false
+force-file-write: true
+formatter: goimports
+log-level: info
+template: testify
+
+packages:
+  remember/internal/cache:
+    interfaces:
+      Cache:
+        config:
+          dir: "internal/usecase/mock"
+          filename: "Cache.go"
+          pkgname: "mock"
+          structname: "MockCache"

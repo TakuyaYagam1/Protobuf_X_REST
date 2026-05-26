@@ -1,0 +1,15 @@
+all: false
+force-file-write: true
+formatter: goimports
+log-level: info
+template: testify
+
+packages:
+  remember/internal/cache:
+    interfaces:
+      Invalidator:
+        config:
+          dir: "internal/usecase/mock"
+          filename: "Invalidator.go"
+          pkgname: "mock"
+          structname: "MockInvalidator"
