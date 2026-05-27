@@ -27,7 +27,15 @@ type EventPublisher interface {
 	Publish(ctx context.Context, channel string, message interface{}) error
 }
 
-type UserUsecase struct {
+type UserUsecase interface {
+	CreateUser(ctx context.Context, username, email, password string) error
+	GetUserByID(ctx context.Context, id uuid.UUID) (*domain.User, error)
+	GetUserByEmail(ctx context.Context, email string) (*domain.User, error)
+	UpdateUser(ctx context.Context, cmd UpdateUserCommand) error
+	DeleteUser(ctx context.Context, id uuid.UUID) error
+}
+
+type userUsecase struct {
 	userRepo         repo.UserRepository
 	eventPublisher   EventPublisher
 	cache            cache.Cache
@@ -36,8 +44,8 @@ type UserUsecase struct {
 	sf               singleflight.Group
 }
 
-func NewUserUsecase(userRepo repo.UserRepository, eventPublisher EventPublisher, cache cache.Cache, cacheInvalidator cache.Invalidator, logger logkit.Logger) *UserUsecase {
-	return &UserUsecase{
+func NewUserUsecase(userRepo repo.UserRepository, eventPublisher EventPublisher, cache cache.Cache, cacheInvalidator cache.Invalidator, logger logkit.Logger) *userUsecase {
+	return &userUsecase{
 		userRepo:         userRepo,
 		eventPublisher:   eventPublisher,
 		cache:            cache,
@@ -47,7 +55,7 @@ func NewUserUsecase(userRepo repo.UserRepository, eventPublisher EventPublisher,
 	}
 }
 
-func (u *UserUsecase) CreateUser(ctx context.Context, username, email, password string) error {
+func (u *userUsecase) CreateUser(ctx context.Context, username, email, password string) error {
 	if username == "" || email == "" || password == "" {
 		return fmt.Errorf("user usecase - create user: username, email and password are required")
 	}
@@ -125,8 +133,8 @@ func (u *UserUsecase) CreateUser(ctx context.Context, username, email, password 
 	return nil
 }
 
-// мне в падлу в хелпер этот бойлерплейт выносить, без негатива
-func (u *UserUsecase) GetUserByID(ctx context.Context, id uuid.UUID) (*domain.User, error) {
+// я не буду в хелпер этот бойлерплейт выносить
+func (u *userUsecase) GetUserByID(ctx context.Context, id uuid.UUID) (*domain.User, error) {
 	key := fmt.Sprintf(userByIDKey, id.String())
 
 	var cachedUser domain.User
@@ -180,7 +188,7 @@ func (u *UserUsecase) GetUserByID(ctx context.Context, id uuid.UUID) (*domain.Us
 }
 
 // same, что и в прошлом методе, только для email
-func (u *UserUsecase) GetUserByEmail(ctx context.Context, email string) (*domain.User, error) {
+func (u *userUsecase) GetUserByEmail(ctx context.Context, email string) (*domain.User, error) {
 	key := fmt.Sprintf(userByEmailKey, email)
 
 	var cachedUser domain.User
@@ -242,7 +250,7 @@ type UpdateUserCommand struct {
 	Password string
 }
 
-func (u *UserUsecase) UpdateUser(ctx context.Context, cmd UpdateUserCommand) error {
+func (u *userUsecase) UpdateUser(ctx context.Context, cmd UpdateUserCommand) error {
 	user, err := u.userRepo.GetByID(ctx, cmd.ID)
 	if err != nil {
 		return err
@@ -306,7 +314,7 @@ func (u *UserUsecase) UpdateUser(ctx context.Context, cmd UpdateUserCommand) err
 	return nil
 }
 
-func (u *UserUsecase) DeleteUser(ctx context.Context, id uuid.UUID) error {
+func (u *userUsecase) DeleteUser(ctx context.Context, id uuid.UUID) error {
 	user, err := u.userRepo.GetByID(ctx, id)
 	if err != nil {
 		return fmt.Errorf("user usecase - delete user - repository get by id: %w", err)

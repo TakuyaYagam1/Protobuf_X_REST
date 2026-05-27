@@ -46,7 +46,7 @@ func newUserUsecaseDeps(t *testing.T) userUsecaseTestDeps {
 	}
 }
 
-func (d *userUsecaseTestDeps) createUseCase() *UserUsecase {
+func (d *userUsecaseTestDeps) createUseCase() *userUsecase {
 	return NewUserUsecase(
 		d.repoMock,
 		d.publisherMock,

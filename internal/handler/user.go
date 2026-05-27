@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"context"
 	"net/http"
 	"remember/internal/handler/dto"
 	"remember/internal/usecase"
@@ -11,15 +10,11 @@ import (
 	"github.com/google/uuid"
 )
 
-type EventPublisher interface {
-	Publish(ctx context.Context, channel string, message interface{}) error
-}
-
 type UserHandler struct {
-	userUsecase *usecase.UserUsecase
+	userUsecase usecase.UserUsecase
 }
 
-func NewUserHandler(userUsecase *usecase.UserUsecase) *UserHandler {
+func NewUserHandler(userUsecase usecase.UserUsecase) *UserHandler {
 	return &UserHandler{
 		userUsecase: userUsecase,
 	}
