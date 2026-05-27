@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"os" // <-- Добавлен импорт os
+	"os"
 	"remember/config"
 	"remember/internal/app"
 

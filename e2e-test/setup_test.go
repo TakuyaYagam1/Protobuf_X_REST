@@ -73,7 +73,7 @@ func setupE2E(t *testing.T) *e2eEnv {
 	require.NoError(t, err)
 	t.Cleanup(dbPool.Close)
 
-	redisContainer, err := redisContainer.Run(ctx, "redis:7-alpine")
+	redisContainer, err := redisContainer.Run(ctx, "redis:latest")
 	require.NoError(t, err)
 	t.Cleanup(func() {
 		require.NoError(t, redisContainer.Terminate(context.Background()))

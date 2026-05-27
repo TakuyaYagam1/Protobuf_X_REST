@@ -6,4 +6,5 @@
          http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.0.xsd">
 
     <include file="001_create_user_table.sql" relativeToChangelogFile="true"/>
+    <include file="002_create_user_changelog.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>
